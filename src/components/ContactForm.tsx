@@ -39,11 +39,6 @@ export function ContactForm() {
 
   return (
     <form className="contact-form" onSubmit={handleSubmit}>
-      <div className="form-trap" aria-hidden="true">
-        <label htmlFor="contact-website">Leave this field empty</label>
-        <input id="contact-website" name="website" type="text" tabIndex={-1} autoComplete="off" />
-      </div>
-
       <div className="form-field">
         <label htmlFor="contact-name">Your name</label>
         <input id="contact-name" name="name" type="text" autoComplete="name" maxLength={100} required placeholder="Jane Smith" />

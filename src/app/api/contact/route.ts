@@ -6,7 +6,6 @@ type ContactMessage = {
   name?: unknown;
   email?: unknown;
   message?: unknown;
-  website?: unknown;
 };
 
 function jsonError(message: string, status: number) {
@@ -17,13 +16,22 @@ function hasSameOrigin(origin: string, request: Request) {
   try {
     const originUrl = new URL(origin);
     const requestUrl = new URL(request.url);
-    const host = (request.headers.get("host") || request.headers.get("x-forwarded-host") || requestUrl.host)
-      .split(",")[0]
-      .trim()
-      .toLowerCase();
-    const forwardedProtocol = request.headers.get("x-forwarded-proto")?.split(",")[0].trim();
-    const protocol = forwardedProtocol ? `${forwardedProtocol}:` : requestUrl.protocol;
-    return originUrl.host.toLowerCase() === host && originUrl.protocol === protocol;
+    const hosts = [
+      request.headers.get("host"),
+      request.headers.get("x-forwarded-host"),
+      requestUrl.host,
+    ]
+      .filter((value): value is string => Boolean(value))
+      .flatMap((value) => value.split(","))
+      .map((value) => value.trim().toLowerCase());
+    const protocols = [
+      request.headers.get("x-forwarded-proto"),
+      requestUrl.protocol.slice(0, -1),
+    ]
+      .filter((value): value is string => Boolean(value))
+      .flatMap((value) => value.split(","))
+      .map((value) => `${value.trim().replace(/:$/, "")}:`);
+    return hosts.includes(originUrl.host.toLowerCase()) && protocols.includes(originUrl.protocol);
   } catch {
     return false;
   }
@@ -32,7 +40,7 @@ function hasSameOrigin(origin: string, request: Request) {
 export async function POST(request: Request) {
   const origin = request.headers.get("origin");
   if (origin && !hasSameOrigin(origin, request)) {
-    return jsonError("This request could not be accepted.", 403);
+    return jsonError("The request origin did not match this site. Refresh the page and try again.", 403);
   }
 
   if (!request.headers.get("content-type")?.includes("application/json")) {
@@ -50,10 +58,6 @@ export async function POST(request: Request) {
     return jsonError("The form data could not be read. Please try again.", 400);
   }
   const body = parsed as ContactMessage;
-
-  if (typeof body.website === "string" && body.website.trim()) {
-    return jsonError("This request could not be accepted.", 400);
-  }
 
   const name = typeof body.name === "string" ? body.name.trim() : "";
   const email = typeof body.email === "string" ? body.email.trim() : "";

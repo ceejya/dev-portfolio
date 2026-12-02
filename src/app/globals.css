@@ -335,7 +335,6 @@ a:focus-visible, button:focus-visible {
 .form-field input::placeholder, .form-field textarea::placeholder { color: #5e6c80; }
 .form-field input:focus, .form-field textarea:focus { outline: none; border-color: rgba(131, 178, 255, .72); background: rgba(8, 13, 21, .88); }
 .form-field input:focus-visible, .form-field textarea:focus-visible { box-shadow: 0 0 0 3px rgba(131, 178, 255, .12); }
-.form-trap { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .form-submit-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 15px; }
 .form-submit-row .button { min-height: 44px; }
 .form-submit-row .button:disabled { cursor: wait; opacity: .68; transform: none; }
